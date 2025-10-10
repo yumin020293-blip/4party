@@ -4,9 +4,13 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import initializeFirebase from './config/firebase';
 
 // Load environment variables
 dotenv.config();
+
+// Initialize Firebase
+initializeFirebase();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,14 +46,11 @@ app.get('/health', (req, res) => {
   });
 });
 
-// API routes (will be added in next phases)
-app.get('/api', (req, res) => {
-  res.json({
-    message: 'FourParty API Server',
-    version: '1.0.0',
-    status: 'running'
-  });
-});
+// Import routes
+import apiRoutes from './routes';
+
+// API routes
+app.use('/api', apiRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {
