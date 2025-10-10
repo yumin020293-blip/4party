@@ -1,9 +1,12 @@
+import 'party_model.dart';
+
 class Application {
   final String id;
   final String userId;
   final String partyId;
   final String status;
   final DateTime? appliedAt;
+  final Party? party;
 
   Application({
     required this.id,
@@ -11,6 +14,7 @@ class Application {
     required this.partyId,
     required this.status,
     this.appliedAt,
+    this.party,
   });
 
   factory Application.fromJson(Map<String, dynamic> json) {
@@ -22,6 +26,9 @@ class Application {
       appliedAt: json['appliedAt'] != null 
           ? DateTime.parse(json['appliedAt']) 
           : null,
+      party: json['party'] != null 
+          ? Party.fromJson(json['party']) 
+          : null,
     );
   }
 
@@ -32,6 +39,7 @@ class Application {
       'partyId': partyId,
       'status': status,
       'appliedAt': appliedAt?.toIso8601String(),
+      'party': party?.toJson(),
     };
   }
 
@@ -58,6 +66,7 @@ class Application {
     String? partyId,
     String? status,
     DateTime? appliedAt,
+    Party? party,
   }) {
     return Application(
       id: id ?? this.id,
@@ -65,6 +74,7 @@ class Application {
       partyId: partyId ?? this.partyId,
       status: status ?? this.status,
       appliedAt: appliedAt ?? this.appliedAt,
+      party: party ?? this.party,
     );
   }
 }

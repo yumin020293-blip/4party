@@ -273,7 +273,8 @@ class _CreatePartyScreenState extends State<CreatePartyScreen> {
                   if (value == null || value.isEmpty) {
                     return '카카오톡 오픈채팅방 링크를 입력해주세요';
                   }
-                  if (!Uri.tryParse(value)?.isAbsolute ?? true) {
+                  final uri = Uri.tryParse(value);
+                  if (uri == null || !uri.isAbsolute) {
                     return '올바른 URL을 입력해주세요';
                   }
                   return null;

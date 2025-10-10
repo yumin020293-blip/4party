@@ -15,18 +15,16 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
 
   Future<void> initialize() async {
-    _setLoading(true);
     try {
       await _authService.initialize();
       
       // Check if user is already logged in
       if (_authService.isAuthenticated) {
         _user = _authService.currentUser;
+        notifyListeners();
       }
     } catch (e) {
       _setError('초기화 중 오류가 발생했습니다: $e');
-    } finally {
-      _setLoading(false);
     }
   }
 
