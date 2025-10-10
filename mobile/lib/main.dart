@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'core/providers/auth_provider.dart';
+import 'core/providers/party_provider.dart';
 import 'core/themes/app_theme.dart';
 import 'core/constants/app_constants.dart';
 import 'core/api/api_client.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
+import 'features/main/screens/main_screen.dart';
 
 void main() {
   runApp(const FourPartyApp());
@@ -25,6 +27,7 @@ class FourPartyApp extends StatelessWidget {
         return MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => AuthProvider()),
+            ChangeNotifierProvider(create: (_) => PartyProvider()),
           ],
           child: MaterialApp(
             title: AppConstants.appName,
@@ -34,7 +37,7 @@ class FourPartyApp extends StatelessWidget {
             routes: {
               '/login': (context) => const LoginScreen(),
               '/onboarding': (context) => const OnboardingScreen(),
-              '/main': (context) => const WelcomeScreen(), // 임시로 WelcomeScreen 사용
+              '/main': (context) => const MainScreen(),
             },
           ),
         );
