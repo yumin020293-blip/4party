@@ -427,6 +427,7 @@ service cloud.firestore {
 
 ### Flutter 앱 테스트
 ```bash
+
 # 단위 테스트 실행
 flutter test
 
@@ -444,11 +445,10 @@ npm test
 
 # 테스트 커버리지 확인
 npm run test:coverage
-
 # 통합 테스트 실행
 npm run test:integration
-```
 
+```
 ### 테스트 구조
 ```
 tests/
