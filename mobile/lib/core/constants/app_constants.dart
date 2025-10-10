@@ -19,19 +19,34 @@ class AppConstants {
   static const int minParticipants = 2;
   static const int maxParticipants = 4;
   static const Duration partyExpirationHours = Duration(hours: 24);
+  static const Duration departureBufferMinutes = Duration(minutes: 5);
+  
+  // App Guide Constants
+  static const String appGuideTitle = '사파뤼 사용 가이드';
+  static const List<String> appGuideRules = [
+    '출발 5분 전까지 탑승 장소에 도착해주세요',
+    '식별 정보(옷차림, 세부 장소)를 숙지해주세요',
+    '카카오톡 오픈채팅방에 참가해주세요',
+    '최소 탑승 인원이 채워지지 않으면 파티가 취소될 수 있습니다',
+    '택시비 정산은 목적지 도착 후 오픈채팅방에서 진행해주세요',
+    '파티원들과 예의를 지켜주세요',
+  ];
   
   // Course Options
   static const List<String> courseOptions = [
-    '기흥역 → 명지대',
-    '명지대 → 기흥역',
+    'A코스: 명진당 앞',
+    'B코스: 학관 → 3공',
   ];
   
   // Meeting Locations
   static const List<String> meetingLocations = [
+    '명진당 앞',
+    '학관 앞',
+    '3공 앞',
     '기흥역 1번 출구',
     '기흥역 2번 출구',
-    '명지대 정문',
-    '명지대 후문',
+    '기흥역 3번 출구',
+    '기흥역 4번 출구',
   ];
   
   // Party Status

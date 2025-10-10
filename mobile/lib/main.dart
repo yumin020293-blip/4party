@@ -9,6 +9,7 @@ import 'core/api/api_client.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'features/main/screens/main_screen.dart';
+import 'features/guide/screens/app_guide_screen.dart';
 
 void main() {
   runApp(const FourPartyApp());
@@ -37,6 +38,7 @@ class FourPartyApp extends StatelessWidget {
             routes: {
               '/login': (context) => const LoginScreen(),
               '/onboarding': (context) => const OnboardingScreen(),
+              '/guide': (context) => const AppGuideScreen(),
               '/main': (context) => const MainScreen(),
             },
           ),
@@ -76,7 +78,7 @@ class _AppInitializerState extends State<AppInitializer> {
         if (isOnboardingCompleted) {
           Navigator.of(context).pushReplacementNamed('/main');
         } else {
-          Navigator.of(context).pushReplacementNamed('/onboarding');
+          Navigator.of(context).pushReplacementNamed('/guide');
         }
       } else {
         Navigator.of(context).pushReplacementNamed('/login');

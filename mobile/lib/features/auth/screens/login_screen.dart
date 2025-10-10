@@ -92,8 +92,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // Navigate to main screen
         Navigator.of(context).pushReplacementNamed('/main');
       } else {
-        // Navigate to onboarding
-        Navigator.of(context).pushReplacementNamed('/onboarding');
+        // Navigate to app guide
+        Navigator.of(context).pushReplacementNamed('/guide');
       }
     }
   }

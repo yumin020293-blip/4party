@@ -1,6 +1,7 @@
 import '../api/api_client.dart';
 import '../models/party_model.dart';
 import '../models/application_model.dart';
+import '../utils/identification_code_generator.dart';
 
 class PartyService {
   static final PartyService _instance = PartyService._internal();
@@ -72,6 +73,9 @@ class PartyService {
     required String kakaoChatUrl,
   }) async {
     try {
+      // Generate unique identification code
+      final identificationCode = IdentificationCodeGenerator.generateCode();
+      
       final response = await _apiClient.createParty({
         'departureTime': departureTime.toIso8601String(),
         'minParticipants': minParticipants,
@@ -80,6 +84,7 @@ class PartyService {
         'meetingLocation': meetingLocation,
         'identificationInfo': identificationInfo,
         'kakaoChatUrl': kakaoChatUrl,
+        'identificationCode': identificationCode,
       });
 
       if (response.statusCode == 201) {

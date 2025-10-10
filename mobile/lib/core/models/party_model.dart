@@ -9,6 +9,7 @@ class Party {
   final String meetingLocation;
   final String identificationInfo;
   final String kakaoChatUrl;
+  final String identificationCode;
   final String status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -24,6 +25,7 @@ class Party {
     required this.meetingLocation,
     required this.identificationInfo,
     required this.kakaoChatUrl,
+    required this.identificationCode,
     required this.status,
     this.createdAt,
     this.updatedAt,
@@ -41,6 +43,7 @@ class Party {
       meetingLocation: json['meetingLocation'] ?? '',
       identificationInfo: json['identificationInfo'] ?? '',
       kakaoChatUrl: json['kakaoChatUrl'] ?? '',
+      identificationCode: json['identificationCode'] ?? '',
       status: json['status'] ?? '',
       createdAt: json['createdAt'] != null 
           ? DateTime.parse(json['createdAt']) 
@@ -63,6 +66,7 @@ class Party {
       'meetingLocation': meetingLocation,
       'identificationInfo': identificationInfo,
       'kakaoChatUrl': kakaoChatUrl,
+      'identificationCode': identificationCode,
       'status': status,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
@@ -107,6 +111,7 @@ class Party {
     String? meetingLocation,
     String? identificationInfo,
     String? kakaoChatUrl,
+    String? identificationCode,
     String? status,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -122,6 +127,7 @@ class Party {
       meetingLocation: meetingLocation ?? this.meetingLocation,
       identificationInfo: identificationInfo ?? this.identificationInfo,
       kakaoChatUrl: kakaoChatUrl ?? this.kakaoChatUrl,
+      identificationCode: identificationCode ?? this.identificationCode,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
