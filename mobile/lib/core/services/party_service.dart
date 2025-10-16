@@ -73,9 +73,6 @@ class PartyService {
     required String kakaoChatUrl,
   }) async {
     try {
-      // Generate unique identification code
-      final identificationCode = IdentificationCodeGenerator.generateCode();
-      
       final response = await _apiClient.createParty({
         'departureTime': departureTime.toIso8601String(),
         'minParticipants': minParticipants,
@@ -84,7 +81,6 @@ class PartyService {
         'meetingLocation': meetingLocation,
         'identificationInfo': identificationInfo,
         'kakaoChatUrl': kakaoChatUrl,
-        'identificationCode': identificationCode,
       });
 
       if (response.statusCode == 201) {

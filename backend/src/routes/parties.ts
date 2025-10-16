@@ -14,8 +14,8 @@ const router = Router();
 router.get('/', optionalAuth, validateSearchParties, partyController.getParties);
 router.get('/:id', optionalAuth, partyController.getPartyById);
 
-// Protected routes
-router.post('/', authenticateToken, validateCreateParty, partyController.createParty);
+// Protected routes (프로젝트 초기 단계용 - 인증 비활성화)
+router.post('/', optionalAuth, validateCreateParty, partyController.createParty);
 router.post('/join', authenticateToken, validateJoinParty, partyController.joinParty);
 router.post('/leave', authenticateToken, validateJoinParty, partyController.leaveParty);
 router.put('/:id/status', authenticateToken, validateUpdatePartyStatus, partyController.updatePartyStatus);

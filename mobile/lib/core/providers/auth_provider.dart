@@ -74,6 +74,30 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // 프로젝트 초기 단계용 임시 로그인 메서드
+  Future<bool> simpleLogin(String phoneNumber, String password) async {
+    _setLoading(true);
+    _clearError();
+    
+    // 임시 로직: 어떤 입력이든 허용
+    await Future.delayed(const Duration(seconds: 1)); // 로딩 시뮬레이션
+    
+    // 임시 사용자 객체 생성
+    _user = User(
+      id: 'temp_user_${DateTime.now().millisecondsSinceEpoch}',
+      phoneNumber: phoneNumber,
+      nickname: '사용자',
+      isVerified: true,
+      isOnboardingCompleted: false,
+      createdAt: DateTime.now(),
+      lastLoginAt: DateTime.now(),
+    );
+    
+    notifyListeners();
+    _setLoading(false);
+    return true;
+  }
+
   Future<void> loadProfile() async {
     _setLoading(true);
     _clearError();

@@ -1,13 +1,9 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/colors.dart';
-import '../widgets/phone_input_field.dart';
-import '../widgets/verification_code_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,83 +14,44 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _phoneController = TextEditingController();
-  final _codeController = TextEditingController();
+  final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   
-  bool _isCodeSent = false;
-  bool _isResendCooldown = false;
-  int _resendCountdown = 0;
+  bool _isPasswordVisible = false;
 
   @override
   void dispose() {
     _phoneController.dispose();
-    _codeController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  void _startResendCountdown() {
-    setState(() {
-      _isResendCooldown = true;
-      _resendCountdown = 60;
-    });
-
-    Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_resendCountdown > 0) {
-        setState(() {
-          _resendCountdown--;
-        });
-      } else {
-        setState(() {
-          _isResendCooldown = false;
-        });
-        timer.cancel();
-      }
-    });
-  }
-
-  Future<void> _sendVerificationCode() async {
+  Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final success = await authProvider.verifyPhone(_phoneController.text);
-
-    if (success) {
-      setState(() {
-        _isCodeSent = true;
-      });
-      _startResendCountdown();
-      
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('인증 코드가 전송되었습니다'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _verifyCode() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final success = await authProvider.verifyCode(
+    final success = await authProvider.simpleLogin(
       _phoneController.text,
-      _codeController.text,
+      _passwordController.text,
     );
 
     if (success && mounted) {
-      // Navigate to main screen or onboarding
-      final isOnboardingCompleted = await authProvider.isOnboardingCompleted();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('로그인 성공!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
       
-      if (isOnboardingCompleted) {
-        // Navigate to main screen
-        Navigator.of(context).pushReplacementNamed('/main');
-      } else {
-        // Navigate to app guide
-        Navigator.of(context).pushReplacementNamed('/guide');
-      }
+      // 메인화면으로 이동
+      Navigator.of(context).pushReplacementNamed('/main');
+    } else if (mounted && authProvider.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.error!),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
   }
 
@@ -102,21 +59,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: _isCodeSent
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  setState(() {
-                    _isCodeSent = false;
-                    _codeController.clear();
-                  });
-                },
-              )
-            : null,
-      ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(24.w),
@@ -125,11 +67,11 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 40.h),
+                SizedBox(height: 60.h),
                 
                 // Title
                 Text(
-                  _isCodeSent ? '인증 코드 입력' : '휴대폰 번호 인증',
+                  '로그인',
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -138,52 +80,88 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 8.h),
                 
                 Text(
-                  _isCodeSent 
-                      ? '휴대폰으로 전송된 6자리 코드를 입력해주세요'
-                      : '휴대폰 번호를 입력하면 인증 코드를 전송합니다',
+                  '휴대폰 번호와 비밀번호를 입력해주세요',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
                 SizedBox(height: 48.h),
                 
-                // Input fields
-                if (!_isCodeSent) ...[
-                  PhoneInputField(controller: _phoneController),
-                  SizedBox(height: 32.h),
-                ] else ...[
-                  VerificationCodeField(controller: _codeController),
-                  SizedBox(height: 16.h),
-                  
-                  // Resend code button
-                  Center(
-                    child: TextButton(
-                      onPressed: _isResendCooldown ? null : _sendVerificationCode,
-                      child: Text(
-                        _isResendCooldown 
-                            ? '재전송 가능 ($_resendCountdown초)'
-                            : '인증 코드 재전송',
-                        style: TextStyle(
-                          color: _isResendCooldown 
-                              ? AppColors.textDisabled 
-                              : AppColors.primary,
-                        ),
-                      ),
+                // Phone number input
+                TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: '휴대폰 번호',
+                    hintText: '010-1234-5678',
+                    prefixIcon: const Icon(Icons.phone),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
                     ),
                   ),
-                  SizedBox(height: 32.h),
-                ],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return '휴대폰 번호를 입력해주세요';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 24.h),
                 
-                // Submit button
+                // Password input
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: !_isPasswordVisible,
+                  decoration: InputDecoration(
+                    labelText: '비밀번호',
+                    hintText: '비밀번호를 입력해주세요',
+                    prefixIcon: const Icon(Icons.lock),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isPasswordVisible = !_isPasswordVisible;
+                        });
+                      },
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return '비밀번호를 입력해주세요';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 32.h),
+                
+                // Login button
                 SizedBox(
                   width: double.infinity,
                   height: 56.h,
                   child: Consumer<AuthProvider>(
                     builder: (context, authProvider, child) {
                       return ElevatedButton(
-                        onPressed: authProvider.isLoading
-                            ? null
-                            : (_isCodeSent ? _verifyCode : _sendVerificationCode),
+                        onPressed: authProvider.isLoading ? null : _login,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
                         child: authProvider.isLoading
                             ? SizedBox(
                                 width: 20.w,
@@ -194,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : Text(
-                                _isCodeSent ? '인증 완료' : '인증 코드 전송',
+                                '로그인',
                                 style: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
@@ -203,43 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       );
                     },
                   ),
-                ),
-                
-                SizedBox(height: 24.h),
-                
-                // Error message
-                Consumer<AuthProvider>(
-                  builder: (context, authProvider, child) {
-                    if (authProvider.error != null) {
-                      return Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(
-                          color: AppColors.error.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              color: AppColors.error,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: Text(
-                                authProvider.error!,
-                                style: TextStyle(
-                                  color: AppColors.error,
-                                  fontSize: 14.sp,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
                 ),
                 
                 const Spacer(),

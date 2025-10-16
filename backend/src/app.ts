@@ -52,8 +52,8 @@ import apiRoutes from './routes';
 // API routes
 app.use('/api', apiRoutes);
 
-// 404 handler
-app.use('*', (req, res) => {
+// 404 handler - 모든 경로에 대해 처리
+app.use((req, res) => {
   res.status(404).json({
     error: 'Route not found',
     message: `Cannot ${req.method} ${req.originalUrl}`

@@ -1,9 +1,39 @@
 import { admin } from '../config/firebase';
 import { Party, CreatePartyRequest, PartySearchRequest, Application } from '../models';
 
+// 프로젝트 초기 단계용 임시 메모리 저장소
+const tempParties: Party[] = [];
+const tempApplications: Application[] = [];
+
 export class PartyService {
   async createParty(creatorId: string, partyData: CreatePartyRequest): Promise<Party> {
     try {
+      // 프로젝트 초기 단계: Firebase 없이 메모리 저장소 사용
+      if (!admin.apps.length) {
+        console.log('⚠️  Firebase가 비활성화되어 있습니다. 메모리 저장소를 사용합니다.');
+        
+        const party: Party = {
+          id: 'temp_party_' + Date.now(),
+          creatorId,
+          departureTime: new Date(partyData.departureTime),
+          minParticipants: partyData.minParticipants,
+          maxParticipants: partyData.maxParticipants,
+          currentParticipants: [creatorId],
+          course: partyData.course,
+          meetingLocation: partyData.meetingLocation,
+          identificationInfo: partyData.identificationInfo,
+          kakaoChatUrl: partyData.kakaoChatUrl,
+          status: 'recruiting',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
+
+        tempParties.push(party);
+        console.log('✅ 임시 파티 생성됨:', party.id);
+        
+        return party;
+      }
+
       const party: Omit<Party, 'id'> = {
         creatorId,
         departureTime: new Date(partyData.departureTime),
@@ -33,6 +63,38 @@ export class PartyService {
 
   async getParties(searchParams?: PartySearchRequest): Promise<Party[]> {
     try {
+      // 프로젝트 초기 단계: Firebase 없이 메모리 저장소 사용
+      if (!admin.apps.length) {
+        console.log('⚠️  Firebase가 비활성화되어 있습니다. 메모리 저장소에서 파티를 조회합니다.');
+        
+        let filteredParties = [...tempParties];
+        
+        // Apply filters
+        if (searchParams?.status) {
+          filteredParties = filteredParties.filter(party => party.status === searchParams.status);
+        }
+
+        if (searchParams?.course) {
+          filteredParties = filteredParties.filter(party => party.course === searchParams.course);
+        }
+
+        if (searchParams?.departureTime) {
+          const departureDate = new Date(searchParams.departureTime);
+          const startOfDay = new Date(departureDate.setHours(0, 0, 0, 0));
+          const endOfDay = new Date(departureDate.setHours(23, 59, 59, 999));
+          filteredParties = filteredParties.filter(party => 
+            party.departureTime >= startOfDay && party.departureTime <= endOfDay
+          );
+        }
+
+        // Sort by departure time
+        filteredParties.sort((a, b) => a.departureTime.getTime() - b.departureTime.getTime());
+        
+        // Apply limit
+        const limit = searchParams?.limit || 20;
+        return filteredParties.slice(0, limit);
+      }
+
       let query = admin.firestore().collection('parties').orderBy('departureTime', 'asc');
 
       // Apply filters
@@ -111,6 +173,51 @@ export class PartyService {
 
   async joinParty(userId: string, partyId: string): Promise<{ success: boolean; message: string }> {
     try {
+      // 프로젝트 초기 단계: Firebase 없이 메모리 저장소 사용
+      if (!admin.apps.length) {
+        console.log('⚠️  Firebase가 비활성화되어 있습니다. 메모리 저장소를 사용합니다.');
+        
+        const party = tempParties.find(p => p.id === partyId);
+        
+        if (!party) {
+          throw new Error('Party not found');
+        }
+        
+        if (party.status !== 'recruiting') {
+          throw new Error('Party is not accepting new members');
+        }
+
+        if (party.currentParticipants.includes(userId)) {
+          throw new Error('User already joined this party');
+        }
+
+        if (party.currentParticipants.length >= party.maxParticipants) {
+          throw new Error('Party is full');
+        }
+
+        // Add user to party
+        party.currentParticipants.push(userId);
+        party.status = party.currentParticipants.length >= party.minParticipants ? 'confirmed' : 'recruiting';
+        party.updatedAt = new Date();
+
+        // Create application record
+        const application: Application = {
+          id: 'temp_app_' + Date.now(),
+          userId,
+          partyId,
+          status: 'confirmed',
+          appliedAt: new Date(),
+        };
+        tempApplications.push(application);
+
+        console.log('✅ 사용자가 파티에 참여했습니다:', userId, partyId);
+        
+        return {
+          success: true,
+          message: 'Successfully joined party'
+        };
+      }
+
       const partyRef = admin.firestore().collection('parties').doc(partyId);
       
       return await admin.firestore().runTransaction(async (transaction) => {

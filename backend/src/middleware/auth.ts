@@ -16,6 +16,21 @@ export const authenticateToken = async (
   next: NextFunction
 ): Promise<Response | void> => {
   try {
+    // 프로젝트 초기 단계: Firebase 없이 임시 인증 처리
+    if (!admin.apps.length) {
+      console.log('⚠️  Firebase가 비활성화되어 있습니다. 임시 인증을 사용합니다.');
+      
+      // 임시 사용자 정보 설정
+      req.user = {
+        uid: 'temp_user_' + Date.now(),
+        phoneNumber: '010-0000-0000',
+        email: 'temp@example.com'
+      };
+      
+      next();
+      return;
+    }
+
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
 
@@ -54,6 +69,21 @@ export const optionalAuth = async (
   next: NextFunction
 ): Promise<Response | void> => {
   try {
+    // 프로젝트 초기 단계: Firebase 없이 임시 인증 처리
+    if (!admin.apps.length) {
+      console.log('⚠️  Firebase가 비활성화되어 있습니다. 임시 인증을 사용합니다.');
+      
+      // 임시 사용자 정보 설정
+      req.user = {
+        uid: 'temp_user_' + Date.now(),
+        phoneNumber: '010-0000-0000',
+        email: 'temp@example.com'
+      };
+      
+      next();
+      return;
+    }
+
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 

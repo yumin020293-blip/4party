@@ -1,6 +1,6 @@
 class AppConstants {
   // API Configuration
-  static const String baseUrl = 'http://localhost:3000/api';
+  static const String baseUrl = 'http://10.0.2.2:3000/api';
   static const Duration apiTimeout = Duration(seconds: 30);
   
   // Firebase Configuration
@@ -34,8 +34,8 @@ class AppConstants {
   
   // Course Options
   static const List<String> courseOptions = [
-    'A코스: 명진당 앞',
-    'B코스: 학관 → 3공',
+    '기흥역 → 명지대',
+    '명지대 → 기흥역',
   ];
   
   // Meeting Locations
